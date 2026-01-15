@@ -1,0 +1,21 @@
+name: Hello-World
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create and Build
+        run: |
+          # এক লাইনে সব ফাইল তৈরি
+          echo "rootProject.name='Hello'" > settings.gradle
+          echo "plugins { id 'com.android.application' } android { namespace 'com.hello' compileSdk 34 defaultConfig { applicationId 'com.hello' minSdk 24 targetSdk 34 } }" > build.gradle
+          mkdir -p src/main/java/com/hello
+          echo "package com.hello; import android.app.Activity; import android.os.Bundle; import android.widget.TextView; public class MainActivity extends Activity { protected void onCreate(Bundle b) { super.onCreate(b); TextView t = new TextView(this); t.setText(\"Success!\"); setContentView(t); } }" > src/main/java/com/hello/MainActivity.java
+          
+          # বিল্ড ইঞ্জিন তৈরি ও রান
+          gradle wrapper
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Get APK
+        uses: actions/upload-artifact@v4
+        with: { name: Hello-APK, path: "**/build/outputs/apk/debug/*.apk" }
